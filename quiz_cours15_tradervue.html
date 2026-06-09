@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz — TraderVue : Données en Avantage Statistique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #F5F0E8;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1.25rem 5rem;
+    }
+    .container { width: 100%; max-width: 600px; }
+    .header { margin-bottom: 2rem; }
+    .badge {
+      display: inline-block;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(26,26,46,0.5);
+      background: rgba(26,26,46,0.06);
+      border: 1px solid rgba(26,26,46,0.12);
+      padding: 4px 12px; border-radius: 99px; margin-bottom: 14px;
+    }
+    .page-title {
+      font-family: 'EB Garamond', serif;
+      font-size: 38px; font-weight: 400;
+      color: #1a1a2e; line-height: 1.2; margin-bottom: 6px;
+    }
+    .page-subtitle { font-size: 14px; color: rgba(26,26,46,0.45); }
+    .divider { height: 1px; background: #ddd6ca; margin: 1.75rem 0; }
+    .progress-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .q-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(26,26,46,0.4); }
+    .score-live { font-size: 13px; font-weight: 500; color: rgba(26,26,46,0.45); }
+    .progress-bar-bg { height: 3px; background: #ddd6ca; border-radius: 99px; margin-bottom: 1.75rem; }
+    .progress-bar-fill { height: 3px; background: #1a1a2e; border-radius: 99px; transition: width 0.5s ease; }
+    .question-card { background: #ffffff; border: 1px solid #ddd6ca; border-radius: 4px; padding: 1.75rem; margin-bottom: 1rem; }
+    .question-num { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(26,26,46,0.3); margin-bottom: 10px; }
+    .question-text { font-family: 'EB Garamond', serif; font-size: 22px; font-weight: 400; color: #1a1a2e; line-height: 1.5; }
+    .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+    .option-btn {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 16px; border: 1px solid #ddd6ca; border-radius: 4px;
+      background: #ffffff; cursor: pointer; text-align: left;
+      font-size: 14px; font-family: 'Inter', sans-serif; color: #1a1a2e;
+      transition: all 0.15s; width: 100%;
+    }
+    .option-btn:hover:not(:disabled) { background: #f0ebe1; border-color: #b8b0a0; }
+    .option-letter {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid #ddd6ca; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; color: rgba(26,26,46,0.35); flex-shrink: 0; transition: all 0.15s;
+    }
+    .option-btn.correct { border-color: #0F6E56; background: #E1F5EE; }
+    .option-btn.correct .option-letter { background: #0F6E56; color: white; border-color: #0F6E56; }
+    .option-btn.wrong { border-color: #993C1D; background: #FAECE7; }
+    .option-btn.wrong .option-letter { background: #993C1D; color: white; border-color: #993C1D; }
+    .option-btn.reveal { border-color: #0F6E56; background: #E1F5EE; opacity: 0.7; }
+    .option-btn.reveal .option-letter { background: #0F6E56; color: white; border-color: #0F6E56; }
+    .option-btn:disabled { cursor: default; }
+    .feedback { display: none; padding: 13px 16px; border-radius: 4px; font-size: 14px; font-style: italic; line-height: 1.6; margin-bottom: 1rem; }
+    .feedback.show { display: flex; gap: 10px; align-items: flex-start; }
+    .feedback.correct { background: #E1F5EE; color: #085041; border-left: 3px solid #0F6E56; }
+    .feedback.wrong { background: #FAECE7; color: #4A1B0C; border-left: 3px solid #993C1D; }
+    .nav-area { display: flex; justify-content: flex-end; }
+    .btn-next {
+      padding: 10px 28px; border-radius: 4px; background: #1a1a2e; color: white; border: none;
+      font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; letter-spacing: 0.04em;
+      cursor: pointer; display: none; transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-next:hover { opacity: 0.82; }
+    .btn-next:active { transform: scale(0.98); }
+    .results-wrap { display: none; }
+    .score-row {
+      display: flex; align-items: center; gap: 1.75rem;
+      background: #ffffff; border: 1px solid #ddd6ca; border-radius: 4px;
+      padding: 1.75rem; margin-bottom: 1.75rem;
+    }
+    .score-circle {
+      width: 88px; height: 88px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'EB Garamond', serif; font-size: 26px; font-weight: 400; flex-shrink: 0;
+    }
+    .score-text h2 { font-family: 'EB Garamond', serif; font-size: 24px; font-weight: 400; color: #1a1a2e; margin-bottom: 4px; }
+    .score-text p { font-size: 14px; color: rgba(26,26,46,0.5); line-height: 1.5; }
+    .review-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(26,26,46,0.3); margin-bottom: 1rem; }
+    .review-item { background: #ffffff; border: 1px solid #ddd6ca; border-radius: 4px; padding: 1rem 1.25rem; margin-bottom: 8px; }
+    .review-q { font-size: 14px; font-weight: 500; color: #1a1a2e; margin-bottom: 6px; display: flex; gap: 10px; align-items: flex-start; }
+    .review-answer { font-size: 13px; color: rgba(26,26,46,0.5); font-style: italic; display: flex; gap: 6px; }
+    .review-answer strong { color: rgba(26,26,46,0.7); font-style: normal; }
+    .tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; flex-shrink: 0; }
+    .tag-correct { background: #E1F5EE; color: #085041; border: 1px solid #9FE1CB; }
+    .tag-wrong { background: #FAECE7; color: #4A1B0C; border: 1px solid #F5C4B3; }
+    .btn-retry {
+      margin-top: 1.5rem; width: 100%; padding: 11px; border-radius: 4px;
+      border: 1px solid #c8c0b0; background: #fff; color: rgba(26,26,46,0.55);
+      font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif;
+      letter-spacing: 0.04em; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-retry:hover { background: #f0ebe1; color: #1a1a2e; }
+    @media (max-width: 480px) {
+      .page-title { font-size: 30px; }
+      .question-text { font-size: 19px; }
+      .score-row { flex-direction: column; text-align: center; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div class="badge">Cours 15</div>
+      <h1 class="page-title">TraderVue : Données en Avantage Statistique</h1>
+      <p class="page-subtitle">5 questions pour valider vos connaissances</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div id="quizWrap">
+      <div class="progress-meta">
+        <span class="q-label" id="qCounter">Question 1 sur 5</span>
+        <span class="score-live" id="scoreLive">0 / 5</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar" style="width:20%"></div>
+      </div>
+      <div class="question-card">
+        <div class="question-num" id="questionNum">Question 1</div>
+        <div class="question-text" id="questionText"></div>
+      </div>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav-area">
+        <button class="btn-next" id="btnNext">Suivant →</button>
+      </div>
+    </div>
+
+    <div class="results-wrap" id="resultsWrap">
+      <div class="score-row">
+        <div class="score-circle" id="scoreCircle"></div>
+        <div class="score-text">
+          <h2 id="scoreMsg"></h2>
+          <p id="scoreDetail"></p>
+        </div>
+      </div>
+      <div class="review-label">Révision des réponses</div>
+      <div id="reviewList"></div>
+      <button class="btn-retry" onclick="restartQuiz()">↺ Recommencer le quiz</button>
+    </div>
+
+  </div>
+
+  <script>
+    // Bonnes réponses : D, A, C, B, D  (positions 3, 0, 2, 1, 3)
+    const questions = [
+      {
+        q: "Pourquoi le Profit Factor est-il une métrique plus fiable que le Win Rate seul pour évaluer un edge de trading ?",
+        opts: [
+          "Car le Win Rate est une métrique réservée aux traders institutionnels et inadaptée aux particuliers",
+          "Car le Win Rate mesure la fréquence des gains sur une journée, tandis que le Profit Factor mesure la performance sur une semaine",
+          "Car un Win Rate élevé garantit toujours la rentabilité si le trader reste discipliné dans ses entrées",
+          "Car un trader avec 40 % de wins peut être très profitable avec un bon R/R — le Profit Factor (Total Gains ÷ Total Pertes) mesure la rentabilité réelle et doit dépasser 1,5 pour confirmer un edge solide"
+        ],
+        correct: 3,
+        explanation: "Le Win Rate isolé ne dit rien : un trader à 70 % de wins mais avec des pertes énormes peut détruire son capital, alors qu'un trader à 40 % de wins avec un R/R de 1:3 est largement profitable. Le Profit Factor = Total Gains ÷ Total Pertes capte cette réalité. Au-dessus de 1,5 : edge statistiquement solide. En dessous de 1,0 : vous perdez de l'argent sur le long terme."
+      },
+      {
+        q: "Quel avantage fondamental offre la synchronisation automatique via API par rapport au journal manuel, et pourquoi est-ce critique pour l'analyse ?",
+        opts: [
+          "Le sync automatique importe chaque trade sans intervention humaine, éliminant le biais sélectif de mémoire — les trades perdants ne peuvent pas être oubliés, garantissant l'intégrité des données et la validité de toutes les métriques",
+          "Le sync automatique permet d'analyser les trades en temps réel pendant la séance, contrairement au journal manuel qui est rempli après la clôture",
+          "La synchronisation API calcule automatiquement les ratios MAE et MFE, ce que le journal manuel ne peut pas faire",
+          "Le journal manuel reste plus fiable car il force le trader à documenter manuellement chaque décision prise"
+        ],
+        correct: 0,
+        explanation: "Le cerveau humain est biologiquement câblé pour protéger l'ego — il mémorise les gains et oublie sélectivement les pertes. Le journal manuel souffre donc de ce biais fatal : les trades perdants 'oubliés' faussent toutes les statistiques. Le sync automatique brise ce biais en important chaque trade directement depuis le courtier, sans filtre émotionnel possible. Pas de données fiables = pas d'edge identifiable."
+      },
+      {
+        q: "Qu'indique un MFE (Maximum Favorable Excursion) systématiquement supérieur au gain réellement réalisé, et quelle action corrective s'impose ?",
+        opts: [
+          "Que les stops sont trop larges — il faut les resserrer pour réduire le risque par trade",
+          "Que les entrées sont trop tardives — le prix a déjà bougé favorablement avant l'exécution de l'ordre",
+          "Que le trader sort systématiquement avant d'atteindre son objectif par manque de confiance dans le setup — il faut réduire les sorties partielles prématurées et laisser le trade se dérouler",
+          "Que le Profit Factor est trop élevé et que la stratégie prend trop de risque par rapport au rendement attendu"
+        ],
+        correct: 2,
+        explanation: "MFE = profit maximal potentiel que le trade a atteint avant la clôture. Si MFE > 2× gain réalisé en moyenne, le trader sort systématiquement trop tôt — par peur que le mouvement se retourne. C'est de l'argent laissé sur la table à chaque trade. L'action corrective : faire confiance au setup, réduire les sorties partielles prématurées, et laisser le trailing stop décider de la sortie finale."
+      },
+      {
+        q: "Comment le système de tags dans TraderVue transforme-t-il un simple journal de P&L en outil stratégique, et quel seuil de Profit Factor justifie d'allouer plus de capital à un setup ?",
+        opts: [
+          "Les tags permettent uniquement de retrouver rapidement un trade par date ou par ticker — le seuil de PF recommandé est de 1,2 minimum",
+          "Les tags créent une cartographie statistique de chaque setup — en comparant les PF par tag, on identifie les setups rentables à développer et les destructeurs à éliminer. Un PF > 1,8 sur un minimum de 30 trades justifie d'allouer plus de capital",
+          "Le système de tags remplace entièrement les captures d'écran — il suffit de taguer #Gagnant ou #Perdant pour construire une base de données exploitable",
+          "Les tags n'ont de valeur que si l'on utilise TraderVue en version payante Gold — la version gratuite ne permet pas d'analyser les PF par setup"
+        ],
+        correct: 1,
+        explanation: "Sans tags, TraderVue est une liste de chiffres. Avec des tags cohérents par setup (#VWAP_Rejet, #Double_Top, etc.), chaque famille de trades devient comparable. Exemple du cours : #VWAP_Rejet affiche un PF de 2,4 sur 38 trades — edge confirmé à développer. #Gap_Fill_50 détruit du capital — à éliminer. Le seuil : PF > 1,8 sur un minimum de 30 trades pour que l'échantillon soit statistiquement significatif."
+      },
+      {
+        q: "Dans le workflow hebdomadaire TraderVue, comment identifier concrètement du revenge trading dans ses données, et quelle règle simple permet de l'éliminer ?",
+        opts: [
+          "Le revenge trading se détecte via un MAE anormalement élevé sur les trades du lundi matin — la règle est de ne jamais trader le début de semaine",
+          "Il se détecte quand le Win Rate hebdomadaire tombe sous 30 % — la règle est de réduire la taille de position de moitié le reste de la semaine",
+          "Il se détecte via un Profit Factor global inférieur à 1,0 sur le mois — la règle est de faire une pause d'une semaine complète",
+          "Il se détecte via un cluster de trades perdants dans la même heure après une perte initiale (spirale intra-journalière) — en taguant #Hors_Plan ces trades et en mesurant leur PF : s'il est inférieur à 1, la règle est d'arrêter de les prendre"
+        ],
+        correct: 3,
+        explanation: "Le revenge trading laisse une signature statistique précise dans TraderVue : des clusters de trades perdants concentrés dans la même heure, souvent après une perte initiale — la spirale de drawdown intra-journalière. La stratégie d'élimination en 3 étapes : taguer systématiquement #Hors_Plan chaque trade émotionnel, filtrer et calculer leur PF séparément, et si ce PF est inférieur à 1, appliquer la règle absolue : ne plus les prendre."
+      }
+    ];
+
+    let current = 0, score = 0, userAnswers = [];
+    const letters = ['A','B','C','D'];
+
+    function renderQuestion() {
+      const q = questions[current];
+      document.getElementById('progressBar').style.width = ((current+1)/questions.length*100)+'%';
+      document.getElementById('qCounter').textContent = `Question ${current+1} sur ${questions.length}`;
+      document.getElementById('scoreLive').textContent = `${score} / ${questions.length}`;
+      document.getElementById('questionNum').textContent = `Question ${current+1}`;
+      document.getElementById('questionText').textContent = q.q;
+
+      const wrap = document.getElementById('optionsWrap');
+      wrap.innerHTML = '';
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectAnswer(i, btn);
+        wrap.appendChild(btn);
+      });
+
+      document.getElementById('feedback').className = 'feedback';
+      document.getElementById('feedback').innerHTML = '';
+      document.getElementById('btnNext').style.display = 'none';
+    }
+
+    function selectAnswer(idx, btn) {
+      const q = questions[current];
+      const btns = document.querySelectorAll('.option-btn');
+      btns.forEach(b => b.disabled = true);
+      userAnswers.push(idx);
+
+      const fb = document.getElementById('feedback');
+      if (idx === q.correct) {
+        score++;
+        btn.classList.add('correct');
+        fb.className = 'feedback correct show';
+        fb.innerHTML = `<span>✓</span><span>${q.explanation}</span>`;
+      } else {
+        btn.classList.add('wrong');
+        btns[q.correct].classList.add('reveal');
+        fb.className = 'feedback wrong show';
+        fb.innerHTML = `<span>✗</span><span>Incorrect. ${q.explanation}</span>`;
+      }
+
+      document.getElementById('scoreLive').textContent = `${score} / ${questions.length}`;
+      const nextBtn = document.getElementById('btnNext');
+      nextBtn.style.display = 'block';
+      nextBtn.textContent = current < questions.length - 1 ? 'Suivant →' : 'Voir mes résultats →';
+    }
+
+    document.getElementById('btnNext').onclick = () => {
+      current++;
+      if (current < questions.length) renderQuestion();
+      else showResults();
+    };
+
+    function showResults() {
+      document.getElementById('quizWrap').style.display = 'none';
+      document.getElementById('resultsWrap').style.display = 'block';
+
+      const pct = Math.round(score / questions.length * 100);
+      const circle = document.getElementById('scoreCircle');
+      circle.textContent = `${score} / ${questions.length}`;
+
+      if (pct >= 80) {
+        circle.style.cssText = 'background:#E1F5EE;color:#085041;border:1px solid #9FE1CB;width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"EB Garamond",serif;font-size:26px;flex-shrink:0';
+        document.getElementById('scoreMsg').textContent = 'Excellent travail !';
+        document.getElementById('scoreDetail').textContent = 'Vous savez transformer vos données en edge. Ouvrez TraderVue cette semaine.';
+      } else if (pct >= 60) {
+        circle.style.cssText = 'background:#FAEEDA;color:#633806;border:1px solid #FAC775;width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"EB Garamond",serif;font-size:26px;flex-shrink:0';
+        document.getElementById('scoreMsg').textContent = 'Bon résultat !';
+        document.getElementById('scoreDetail').textContent = 'Revoyez le MAE/MFE et le système de tags avant de continuer.';
+      } else {
+        circle.style.cssText = 'background:#FAECE7;color:#4A1B0C;border:1px solid #F5C4B3;width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"EB Garamond",serif;font-size:26px;flex-shrink:0';
+        document.getElementById('scoreMsg').textContent = 'À retravailler';
+        document.getElementById('scoreDetail').textContent = 'Relisez le cours sur TraderVue avant de mettre en place votre journal.';
+      }
+
+      const list = document.getElementById('reviewList');
+      list.innerHTML = '';
+      questions.forEach((q, i) => {
+        const ok = userAnswers[i] === q.correct;
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        div.innerHTML = `
+          <div class="review-q">
+            <span class="tag ${ok ? 'tag-correct' : 'tag-wrong'}">${ok ? '✓' : '✗'}</span>
+            <span>${q.q}</span>
+          </div>
+          <div class="review-answer">
+            <span>→</span>
+            <span>Bonne réponse : <strong>${q.opts[q.correct]}</strong></span>
+          </div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function restartQuiz() {
+      current = 0; score = 0; userAnswers = [];
+      document.getElementById('quizWrap').style.display = 'block';
+      document.getElementById('resultsWrap').style.display = 'none';
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
